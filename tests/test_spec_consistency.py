@@ -29,6 +29,8 @@ NOT_YET_IMPLEMENTED = {
     "authority_unreachable",
     # Enforced by the copy-vector runner rather than by the library.
     "copy_stale",
+    # 7.3, the acceptance check against the shortest window; specified, not yet in the reference.
+    "validity_exceeds_window",
 }
 
 
