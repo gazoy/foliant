@@ -9,8 +9,10 @@ payment (v1 or v2 wire shape; EVM payloads only: EIP-3009 or Permit2) into the
 way the ledger checks a transfer: every ancestor, all or nothing.
 
 It deliberately does not verify the payment's own signature, nonce, balance or
-deadline: those are the facilitator's job under the x402 specification and are
-unchanged by a policy. A policy check sits before them (wallet side: should I
+whether its validity has passed: those are the facilitator's job under the x402
+specification and are unchanged by a policy. It does read how long the payment can
+still settle, because a policy must refuse a payment that would outlive the shortest
+window in its chain (spec §7.3). A policy check sits before them (wallet side: should I
 sign this?) or beside them (facilitator side: is this payer within policy?).
 """
 from __future__ import annotations
@@ -44,6 +46,9 @@ class Spend:
     asset: str
     network: str
     payer: Optional[str]  # canonical, when the payload names one
+    # The last second at which the payment can still settle: validBefore - 1 for EIP-3009,
+    # whose validBefore is exclusive; deadline for Permit2, whose deadline is inclusive.
+    settles_until: int
 
 
 def _uint(v, what: str) -> int:
@@ -140,6 +145,7 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
             token = _addr(a["permitted"]["token"], "permitted.token")
             spender = _addr(a["spender"], "spender")
             payer = _addr(a["from"], "from")
+            settles_until = _uint(a["deadline"], "permit2Authorization.deadline")
             if spender != PERMIT2_PROXY:
                 raise PolicyViolation("permit2 spender is not the x402 proxy: witness.to would not bind", "spender_mismatch")
             if token != asset:
@@ -149,6 +155,7 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
             value = _uint(a["value"], "authorization.value")
             to = _addr(a["to"], "authorization.to")
             payer = _addr(a["from"], "authorization.from")
+            settles_until = _uint(a["validBefore"], "authorization.validBefore") - 1
         else:
             raise PolicyViolation("not an EVM exact payload (EIP-3009 or Permit2)", "invalid_payload")
     except (KeyError, TypeError) as e:
@@ -159,7 +166,8 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
     if value != required:
         # the exact scheme pays exactly the required amount; a policy never sees a smaller figure
         raise PolicyViolation(f"payload value {value} differs from required {required}", "invalid_exact_evm_payload_authorization_value_mismatch")
-    return Spend(amount=value, payee=pay_to, asset=asset, network=network, payer=payer)
+    return Spend(amount=value, payee=pay_to, asset=asset, network=network, payer=payer,
+                 settles_until=settles_until)
 
 
 def _covers(policy_asset: str, spend: "Spend") -> bool:
@@ -199,6 +207,15 @@ def check_exact(
     spend = spend_of_exact(payment, requirements)
     if expected_payer is not None and spend.payer != canonical_address(expected_payer):
         raise PolicyViolation("payload payer is not the account being evaluated", "payer_mismatch")
+    # Spec §7.3: a record counts for windowSecs after it is made (§6.1), so a payment that can
+    # still settle at or after now + W would leave the window unrecorded. W is the smallest
+    # window in the chain: each policy meters on its own, and within (§4.1) does not
+    # constrain windowSecs between parent and child.
+    shortest = min(p.window_secs for p in chain)
+    if spend.settles_until >= now + shortest:
+        raise PolicyViolation(
+            f"payment can settle until {spend.settles_until}, past the shortest window "
+            f"({shortest}s) from {now}", "validity_exceeds_window")
     for policy in chain:
         if policy.asset is not None and not _covers(policy.asset, spend):
             raise PolicyViolation(

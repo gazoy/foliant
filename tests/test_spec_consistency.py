@@ -29,8 +29,6 @@ NOT_YET_IMPLEMENTED = {
     "authority_unreachable",
     # Enforced by the copy-vector runner rather than by the library.
     "copy_stale",
-    # 7.3, the acceptance check against the shortest window; specified, not yet in the reference.
-    "validity_exceeds_window",
 }
 
 
@@ -65,8 +63,10 @@ def _spec_codes() -> set[str]:
 
 
 def _implemented_codes() -> set[str]:
+    """Codes passed as the last argument of a PolicyViolation, however its message is split
+    across lines or punctuated; the match stays inside one call."""
     src = "\n".join(p.read_text(encoding="utf-8") for p in (DOCS.parent.parent / "foliant").glob("*.py"))
-    return set(re.findall(rf'PolicyViolation\(\s*(?:f?"[^"]*"|[^,]+),\s*"({CODE})"', src)) | \
+    return set(re.findall(rf'PolicyViolation\((?:(?!PolicyViolation\().)*?,\s*"({CODE})"\s*,?\s*\)', src, re.S)) | \
            set(re.findall(rf'"({CODE})"\s*#\s*reason code', src))
 
 
