@@ -33,7 +33,7 @@ PR #4681). Several changes alter what an existing caller sees.
 
 ### Added
 
-- Conformance vectors: 141 (from 115), including Permit2, asset, validity-window and
+- Conformance vectors: 142 (from 115), including Permit2, asset, validity-window and
   method-mismatch cases.
 - `tests/test_spec_consistency.py`: every reason code the spec names is raised by the reference,
   or listed as a known gap.

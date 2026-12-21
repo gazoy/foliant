@@ -30,9 +30,9 @@ VALIDATOR = jsonschema.Draft202012Validator(SCHEMA)
 # as a requirement on decoders rather than a constraint, so the schema is not wrong -- it is as
 # tight as the format allows. The reference enforces both; test_reference_rejects_* proves it.
 SCHEMA_CANNOT_EXPRESS = {
-    "policy-006": "2^128 as a decimal string is well formed. 'too large for the reference "
-                  "encodings' is a numeric bound on a string, which $defs.uint's pattern cannot "
-                  "express; its description states it as a requirement on decoders.",
+    "policy-006": "2^128 as a decimal string is well formed. The wire maximum of 2^128 - 1 is a "
+                  "numeric bound on a string, which $defs.uint's pattern cannot express; its "
+                  "description states it as a requirement on decoders.",
     "policy-009": "$defs.address is any non-empty string, because non-EVM chains define their own "
                   "canonical form. 'never the zero address as an escalation co-signer' is in its "
                   "description, not in a pattern.",

@@ -5635,6 +5635,54 @@
    "escalated": false,
    "expect": "invalid_payload",
    "note": "assetTransferMethod is not a string: malformed (\u00a77.2)."
+  },
+  {
+   "id": "x402-055",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 1,
+    "scheme": "exact",
+    "network": "eip155:84532",
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    }
+   },
+   "requirements": {
+    "scheme": "exact",
+    "network": "eip155:84532",
+    "maxAmountRequired": "10000",
+    "resource": "https://api.example/infer",
+    "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "maxTimeoutSeconds": 60,
+    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+   },
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": "eip155:84532/erc20:0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "asset_not_covered",
+   "note": "x402-052 with a CAIP-2-looking v1 network: still v1, so no spend is in a bound asset (\u00a77.2)."
   }
  ]
 }

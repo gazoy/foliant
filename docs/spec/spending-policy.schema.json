@@ -97,7 +97,7 @@
     "uint": {
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)$",
-      "description": "Unsigned integer as a decimal string: no sign, no leading zeros, ASCII digits. Binary encodings that cannot represent the value MUST reject it (spec \u00a72)."
+      "description": "Unsigned integer as a decimal string: no sign, no leading zeros, ASCII digits. A policy amount is at most 2^128 - 1, a bound this pattern cannot express; decoders MUST reject a larger one (spec \u00a72)."
     },
     "address": {
       "type": "string",

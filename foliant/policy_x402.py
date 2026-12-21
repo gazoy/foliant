@@ -49,6 +49,7 @@ class Spend:
     # The last second at which the payment can still settle: validBefore - 1 for EIP-3009,
     # whose validBefore is exclusive; deadline for Permit2, whose deadline is inclusive.
     settles_until: int
+    x402_version: int = 2  # an x402 v1 spend is in no bound asset (§7.2)
 
 
 def _uint(v, what: str) -> int:
@@ -178,20 +179,18 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
     if value != required:
         # the exact scheme pays exactly the required amount; a policy never sees a smaller figure
         raise PolicyViolation(f"payload value {value} differs from required {required}", "invalid_exact_evm_payload_authorization_value_mismatch")
-    return Spend(amount=value, payee=pay_to, asset=asset, network=network, payer=payer,
+    return Spend(amount=value, payee=pay_to, asset=asset, network=network, payer=payer, x402_version=version,
                  settles_until=settles_until)
 
-
-_CAIP2 = re.compile(r"[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}")
 
 
 def _covers(policy_asset: str, spend: "Spend") -> bool:
     """Whether a policy's `asset` (spec §2.1, already canonical) covers this spend (§7.2).
 
     The spend's asset is `<network>/erc20:<canonical token address>`, compared for equality.
-    An x402 v1 `network` is not a CAIP-2 id, so a v1 spend is in no bound asset.
+    An x402 v1 payment is in no bound asset, whatever its `network` string looks like.
     """
-    if not _CAIP2.fullmatch(spend.network):
+    if spend.x402_version != 2:
         return False
     return policy_asset == f"{spend.network}/erc20:{spend.asset}"
 
