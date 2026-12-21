@@ -30,6 +30,7 @@ SCHEME = "exact"
 # can yield spends an evaluator never sees.
 BOUND_TRANSFER_METHODS = frozenset({"eip3009", "permit2"})
 UINT = re.compile(r"0|[1-9][0-9]*")
+_EIP155 = re.compile(r"eip155:[-_a-zA-Z0-9]{1,32}")
 
 # The x402 Permit2 proxy that honours `witness.to`. A Permit2 payment naming any other
 # spender grants that spender the tokens, whatever the witness says (REVIEW-1 S-10). The
@@ -71,7 +72,7 @@ def _canon_req(r: dict) -> tuple:
     covers). maxTimeoutSeconds and resource metadata are not part of the payment."""
     return (r.get("scheme"), r.get("network"), canonical_address(str(r.get("asset", ""))),
             str(r.get("amount", r.get("maxAmountRequired"))), canonical_address(str(r.get("payTo", ""))),
-            _frozen(r.get("extra")))
+            _frozen(None if r.get("extra") == {} else r.get("extra")))  # absent, null and {} are equal (§7.2)
 
 
 def _frozen(v):
@@ -145,6 +146,9 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
         network = req["network"]
         if not isinstance(network, str):
             raise KeyError("network")
+        # Spec §7.2: this binding is EVM-only; a v2 network outside eip155 is a field error
+        if version == 2 and not _EIP155.fullmatch(network):
+            raise PolicyViolation(f"network {network!r} is not an eip155 chain", "invalid_payload")
     except KeyError as e:
         raise PolicyViolation(f"malformed requirements: missing {e}", "invalid_payload")
 

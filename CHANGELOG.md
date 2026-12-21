@@ -29,11 +29,14 @@ PR #4681). Several changes alter what an existing caller sees.
   `AgentSigner` signed it).
 - **The ledger and `AgentSigner` refuse a policy that sets `asset`** (`InvalidUpdate`): neither can
   tell which asset a spend is in. Only the `exact` binding enforces `asset`.
+- **Stricter `exact` input:** a v2 payment on a network outside `eip155` is `invalid_payload`;
+  `x402Version: true` is `invalid_x402_version`; requirements that are not an object are
+  `invalid_payload` (they raised `AttributeError`); an absent, `null` or `{}` `extra` compare equal.
 - **Amounts are at most 2¹²⁸ − 1 on the wire** (unchanged in the code; now stated in §2).
 
 ### Added
 
-- Conformance vectors: 165 (from 115), including Permit2, asset, validity-window and
+- Conformance vectors: 167 (from 115), including Permit2, asset, validity-window and
   method-mismatch cases.
 - `tests/test_spec_consistency.py`: every reason code the spec names is raised by the reference,
   or listed as a known gap.

@@ -38,19 +38,23 @@
           "properties": {
             "maxWindowSecs": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "description": "Largest windowSecs accepted."
             },
             "maxAmount": {
               "type": "string",
-              "pattern": "^(0|[1-9][0-9]*)$"
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "description": "Largest perTxMax, perWindowMax or spend amount accepted, inclusive."
             },
             "maxListLength": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 0,
+              "description": "Largest allowList or denyList, each list separately."
             },
             "maxTreeDepth": {
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "description": "Most accounts on a path from a root, the root counted as 1. A delegation beyond it is refused when the child is created, with no reason code (spec \u00a72)."
             }
           }
         }

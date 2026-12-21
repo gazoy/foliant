@@ -123,7 +123,7 @@ server does it on a timer: your calls go on chain within ten minutes of the run.
 ## Then what
 
 - The [spending-policy specification](spec/spending-policy.md) — the policy tree as a
-  chain-agnostic draft with a JSON schema, 165 conformance vectors and a binding to the plain x402
+  chain-agnostic draft with a JSON schema, 167 conformance vectors and a binding to the plain x402
   `exact` scheme, with an [independent review](spec/REVIEW-1.md) recording every finding and its
   resolution.
 - From a framework: [`langchain-foliant`](https://pypi.org/project/langchain-foliant/) is a listed
