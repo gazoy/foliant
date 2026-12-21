@@ -3754,6 +3754,86 @@
    "note": "the zero address is not a co-signer (\u00a72)"
   },
   {
+   "id": "policy-010",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": ""
+   },
+   "expect": "policy_invalid",
+   "note": "an empty asset is not a CAIP-19 asset type (\u00a72.1)"
+  },
+  {
+   "id": "policy-011",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": 5
+   },
+   "expect": "policy_invalid",
+   "note": "asset is a string or null (\u00a72)"
+  },
+  {
+   "id": "policy-012",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "EIP155:84532/ERC20:0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+   },
+   "expect": "policy_invalid",
+   "note": "CAIP-19 namespaces are lowercase; this is not canonicalised but invalid (\u00a72.1)"
+  },
+  {
+   "id": "policy-013",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:84532/erc20:0x1234"
+   },
+   "expect": "policy_invalid",
+   "note": "an eip155 erc20 asset reference must be an EVM address (\u00a72.1)"
+  },
+  {
+   "id": "policy-014",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+   },
+   "expect": "ok",
+   "note": "an erc20 address in mixed case is valid and canonicalised (\u00a72.1)"
+  },
+  {
    "id": "id-001",
    "kind": "id",
    "policy": {
@@ -3841,6 +3921,22 @@
    },
    "expect": "df6ea370622b5f838a3d64dbd425a46ff5bbbeb53caf3c7ea9be27f02144824b",
    "note": "a policy bound to one asset (CAIP-19); differs from id-001 only in asset"
+  },
+  {
+   "id": "id-006",
+   "kind": "id",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+   },
+   "expect": "df6ea370622b5f838a3d64dbd425a46ff5bbbeb53caf3c7ea9be27f02144824b",
+   "note": "id-005 with the erc20 address in mixed case: canonicalised before hashing, so the same id (\u00a72.1, \u00a72.2)"
   },
   {
    "id": "x402-027",
@@ -5314,6 +5410,125 @@
    "escalated": false,
    "expect": "validity_exceeds_window",
    "note": "The shortest window is the middle policy's (30s), and the payment can settle 59s from now: W is the smallest windowSecs anywhere in the chain (\u00a77.3)."
+  },
+  {
+   "id": "x402-051",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": "eip155:84532/erc20:0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+    },
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0",
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "ok",
+   "spend": {
+    "amount": "10000",
+    "payee": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+    "network": "eip155:84532",
+    "payer": "0x1111111111111111111111111111111111111111"
+   },
+   "note": "x402-048 with the policy's erc20 address in mixed case: canonical forms are compared, so still covered (\u00a72.1, \u00a77.2)."
+  },
+  {
+   "id": "x402-052",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 1,
+    "scheme": "exact",
+    "network": "base-sepolia",
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    }
+   },
+   "requirements": {
+    "scheme": "exact",
+    "network": "base-sepolia",
+    "maxAmountRequired": "10000",
+    "resource": "https://api.example/infer",
+    "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "maxTimeoutSeconds": 60,
+    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+   },
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": "eip155:84532/erc20:0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "asset_not_covered",
+   "note": "x402 v1 (network 'base-sepolia', not a CAIP-2 id) under a policy that binds the right asset by CAIP-19: no v1 spend is in a bound asset, so asset_not_covered (\u00a77.2)."
   }
  ]
 }

@@ -182,15 +182,18 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
                  settles_until=settles_until)
 
 
-def _covers(policy_asset: str, spend: "Spend") -> bool:
-    """Whether a policy's CAIP-19 `asset` (spec §2) covers this spend.
+_CAIP2 = re.compile(r"[-a-z0-9]{3,8}:[-_a-zA-Z0-9]{1,32}")
 
-    An EVM ERC-20 asset is `<caip2>/erc20:<address>`; the comparison is case-insensitive
-    because CAIP-19 references carry the address as written, while a spend's asset is
-    already canonical. A policy asset in any other form must match exactly.
+
+def _covers(policy_asset: str, spend: "Spend") -> bool:
+    """Whether a policy's `asset` (spec §2.1, already canonical) covers this spend (§7.2).
+
+    The spend's asset is `<network>/erc20:<canonical token address>`, compared for equality.
+    An x402 v1 `network` is not a CAIP-2 id, so a v1 spend is in no bound asset.
     """
-    expected = f"{spend.network}/erc20:{spend.asset}"
-    return policy_asset.lower() == expected.lower()
+    if not _CAIP2.fullmatch(spend.network):
+        return False
+    return policy_asset == f"{spend.network}/erc20:{spend.asset}"
 
 
 def check_exact(

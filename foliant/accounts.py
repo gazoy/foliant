@@ -16,6 +16,7 @@ spends.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -95,6 +96,26 @@ def canonical_address(a: str) -> str:
     return a.lower() if a.startswith("0x") or a.startswith("0X") else a
 
 
+# Spec §2.1: a CAIP-19 asset type, `<namespace>:<reference>/<asset namespace>:<asset reference>`,
+# in CAIP-19's grammar (lowercase namespaces), with no token id.
+_CAIP19_ASSET = re.compile(r"([-a-z0-9]{3,8}):([-_a-zA-Z0-9]{1,32})/([-a-z0-9]{3,8}):([-.%a-zA-Z0-9]{1,128})")
+_EVM_ADDRESS = re.compile(r"0[xX][0-9a-fA-F]{40}")
+
+
+def canonical_asset(a: object) -> str:
+    """Spec §2.1: check a CAIP-19 asset type and return its canonical form. An `eip155` chain's
+    `erc20` asset reference is an EVM address, canonicalised like any other; the rest is kept."""
+    m = _CAIP19_ASSET.fullmatch(a) if isinstance(a, str) else None
+    if m is None:
+        raise PolicyViolation(f"asset {a!r} is not a CAIP-19 asset type", "policy_invalid")
+    ns, ref, asset_ns, asset_ref = m.groups()
+    if ns == "eip155" and asset_ns == "erc20":
+        if not _EVM_ADDRESS.fullmatch(asset_ref):
+            raise PolicyViolation(f"asset {a!r}: an erc20 reference must be an EVM address", "policy_invalid")
+        asset_ref = canonical_address(asset_ref)
+    return f"{ns}:{ref}/{asset_ns}:{asset_ref}"
+
+
 @dataclass
 class Policy:
     per_tx_max: int
@@ -121,10 +142,8 @@ class Policy:
         if self.allow_list is not None:
             self.allow_list = frozenset(canonical_address(a) for a in self.allow_list)
         self.deny_list = frozenset(canonical_address(a) for a in self.deny_list)
-        # Spec §2 gives `asset` as "CAIP-19 asset id, or null" and states no grammar, so this
-        # checks the type only; a caller that needs a stricter asset id validates it upstream.
-        if self.asset is not None and (not isinstance(self.asset, str) or not self.asset):
-            raise PolicyViolation("asset must be null or a non-empty CAIP-19 string", "policy_invalid")
+        if self.asset is not None:
+            self.asset = canonical_asset(self.asset)
         if isinstance(self.escalation, str):  # address-form co-signer (spec §2): canonical, never the zero address
             self.escalation = canonical_address(self.escalation)
             if self.escalation == "0x" + "0" * 40:
