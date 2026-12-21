@@ -1292,6 +1292,32 @@
    "note": "order: window before allow"
   },
   {
+   "id": "within-023",
+   "kind": "within",
+   "child": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:84532/erc20:0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+   },
+   "parent": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:84532/erc20:0x0000000000000000000000000000000000000001"
+   },
+   "expect": "ok",
+   "note": "within does not compare asset (\u00a74.1); \u00a77.2 checks it on every policy in the chain"
+  },
+  {
    "id": "window-001",
    "kind": "window",
    "windowSecs": 3600,
@@ -3855,6 +3881,86 @@
    "note": "an erc20 address in mixed case is valid and canonicalised (\u00a72.1)"
   },
   {
+   "id": "policy-015",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "EIP155:84532/erc20:0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+   },
+   "expect": "policy_invalid",
+   "note": "only the chain namespace is uppercase; CAIP-19 namespaces are lowercase (\u00a72.1)"
+  },
+  {
+   "id": "policy-016",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:84532/ERC20:0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+   },
+   "expect": "policy_invalid",
+   "note": "only the asset namespace is uppercase (\u00a72.1)"
+  },
+  {
+   "id": "policy-017",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:1/erc721:0x06012c8cf97bead5deae237070f9587f8e7a266d/1"
+   },
+   "expect": "policy_invalid",
+   "note": "an asset id with a token id is not an asset type (\u00a72.1)"
+  },
+  {
+   "id": "policy-018",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "eip155:1/slip44:60"
+   },
+   "expect": "ok",
+   "note": "a non-erc20 asset type is valid (\u00a72.1); the x402 binding covers no spend in it (\u00a77.2)"
+  },
+  {
+   "id": "policy-019",
+   "kind": "policy",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+   },
+   "expect": "ok",
+   "note": "a non-EVM asset type with a case-sensitive reference is valid (\u00a72.1)"
+  },
+  {
    "id": "id-001",
    "kind": "id",
    "policy": {
@@ -3958,6 +4064,22 @@
    },
    "expect": "df6ea370622b5f838a3d64dbd425a46ff5bbbeb53caf3c7ea9be27f02144824b",
    "note": "id-005 with the erc20 address in mixed case: canonicalised before hashing, so the same id (\u00a72.1, \u00a72.2)"
+  },
+  {
+   "id": "id-007",
+   "kind": "id",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp/token:EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+   },
+   "expect": "24260bacd99065095b40d5808ccad33b33dbc995aab9b1337a80e42ce699667d",
+   "note": "a non-erc20 asset reference is kept as written, not lowercased, so its case is part of the id (\u00a72.1, \u00a72.2)"
   },
   {
    "id": "x402-027",

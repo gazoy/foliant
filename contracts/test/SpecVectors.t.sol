@@ -14,7 +14,7 @@ import {MockERC20} from "./MockERC20.sol";
 ///  * windows are approximate (§6.2, B = ceil(W/31)): `spentInWindow` expectations are checked as
 ///    exact <= got <= everything recorded in the last W + B seconds; vectors marked exactOnly skip;
 ///  * zero-amount spends are refused before the policy check (§3 note): those vectors skip;
-///  * the `policy` vectors that set `asset` (policy-010 to -014) skip: the struct has no asset field;
+///  * the `policy` vectors that set `asset` skip: the struct has no asset field;
 ///  * a child can only be funded at delegation, so a tree `fund` op is applied as part of the
 ///    preceding delegate and the "not a spend" assertions that follow still run against it;
 ///  * the escalation co-signer in a vector is an arbitrary address; here it is replaced by a key
@@ -45,10 +45,10 @@ contract SpecVectorsTest is Test {
 
     // one test per kind so no single test nears the block gas limit
     function test_check_vectors() public { _run("check", 28, 4); }      // 3 zero-amount + check-030 skipped (header)
-    function test_within_vectors() public { _run("within", 22, 0); }
+    function test_within_vectors() public { _run("within", 23, 0); }
     function test_window_vectors() public { _run("window", 3, 3); }     // 3 exactOnly skipped
     function test_tree_vectors() public { _run("tree", 8, 0); }
-    function test_policy_vectors() public { _run("policy", 7, 7); }     // policy-003, -009 and the asset vectors skipped (header)
+    function test_policy_vectors() public { _run("policy", 7, 12); }     // policy-003, -009 and the asset vectors skipped (header)
 
     function _run(string memory want, uint256 expectRan, uint256 expectSkipped) internal {
         uint256 ran; uint256 skipped;
@@ -120,8 +120,8 @@ contract SpecVectorsTest is Test {
     function _policyValidity(string memory p, string memory id) internal returns (bool) {
         if (eq(id, "policy-003") || eq(id, "policy-009")) return false;
         // the policy struct has no asset field (spec §8.1), so the asset rules of §2.1 have no counterpart
-        if (eq(id, "policy-010") || eq(id, "policy-011") || eq(id, "policy-012") || eq(id, "policy-013")
-            || eq(id, "policy-014")) return false;
+        if (vm.keyExistsJson(json, string.concat(p, ".policy.asset")) && !_isNull(vm.parseJson(json, string.concat(p, ".policy.asset"))))
+            return false;
         string memory expect = vm.parseJsonString(json, string.concat(p, ".expect"));
         (bool decodable, AgentAccounts.PolicyInput memory pol) = _tryPolicy(string.concat(p, ".policy"));
         if (!decodable) { assertEq(expect, "policy_invalid", id); return true; }
