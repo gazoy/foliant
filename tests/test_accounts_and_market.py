@@ -127,6 +127,60 @@ def test_escalation_lets_owner_exceed_per_tx(world):
         a.transfer("sink", ASSET, 50, escalate_with=wrong)
 
 
+def test_invalid_co_signature_refuses_the_spend(world):
+    """Spec §5: a co-signature that is present but not from the escalation key, does not bind this
+    spend, or is past its deadline refuses the spend with `escalation_invalid`; it is not dropped and
+    the spend evaluated unescalated. Each spend here is within per_tx_max, so only fail-closed handling
+    refuses it."""
+    L, _ = world
+    esc = KeyPair.from_seed(b"esc")
+    a = make_agent(L, "a", Policy(per_tx_max=10, per_window_max=1000, window_secs=60, escalation=esc.public))
+    before = (L.balance("sink", ASSET), a.account.nonce)
+
+    def refused(call):
+        with pytest.raises(PolicyViolation) as e:
+            call()
+        assert e.value.code == "escalation_invalid"
+        assert (L.balance("sink", ASSET), a.account.nonce) == before
+
+    # not from the policy's escalation key
+    refused(lambda: a.transfer("sink", ASSET, 5, escalate_with=KeyPair.from_seed(b"wrong")))
+    # does not bind this spend: the co-signer signed a different amount
+    body = {"account": a.account.id, "nonce": a.account.nonce, "op": "transfer", "to": "sink",
+            "asset": ASSET, "amount": 5, "escalation_deadline": L.now + 300}
+    env = a.signer.sign_plain(body)
+    refused(lambda: L.apply(env, sign(esc, {**body, "amount": 4})))
+    # past its deadline
+    refused(lambda: a.transfer("sink", ASSET, 5, escalate_with=esc, escalation_deadline=L.now - 1))
+    # a policy with no escalation key takes no co-signature at all
+    b = make_agent(L, "b", Policy(per_tx_max=10, per_window_max=1000, window_secs=60))
+    with pytest.raises(PolicyViolation) as e:
+        b.transfer("sink", ASSET, 5, escalate_with=esc)
+    assert e.value.code == "escalation_invalid"
+
+
+def test_ledger_refuses_a_policy_that_binds_an_asset(world):
+    """Spec §2, §8.1: this ledger names assets locally, not by CAIP-19, so it cannot enforce `asset`.
+    Registration, set_policy and delegate all refuse a policy that sets it, rather than ignoring it."""
+    L, _ = world
+    usdc = "eip155:8453/erc20:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+    bound = Policy(per_tx_max=10, per_window_max=100, window_secs=60, asset=usdc)
+    owner, signer = KeyPair.from_seed(b"ao"), KeyPair.from_seed(b"as")
+    with pytest.raises(InvalidUpdate, match="asset"):
+        L.register_account(sign(owner, {"op": "register", "signer": signer.public.to_dict(),
+                                        "policy_id": bound.id, "salt": 0}),
+                           signer=signer.public, policy=bound, salt=0)
+    a = make_agent(L, "a")
+    env = sign(a.owner, {"account": a.account.id, "nonce": a.account.nonce, "op": "set_policy",
+                         "policy": bound.to_dict()})
+    with pytest.raises(InvalidUpdate, match="asset"):
+        L.apply(env)
+    assert a.account.policy.asset is None
+    with pytest.raises(InvalidUpdate, match="asset"):
+        a.delegate(KeyPair.from_seed(b"child"), bound)
+    assert not any(acc.parent == a.account.id for acc in L.accounts.values())
+
+
 def test_nonce_replay_rejected(world):
     L, _ = world
     a = make_agent(L, "a")

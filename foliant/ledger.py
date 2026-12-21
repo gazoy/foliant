@@ -71,6 +71,15 @@ class Ledger:
 
     # --- accounts ---------------------------------------------------------
 
+    @staticmethod
+    def _installable(policy: Policy) -> Policy:
+        """Spec §2, §8.1: this ledger names assets locally rather than by CAIP-19, so it cannot
+        tell whether a spend is in a policy's `asset`. It refuses such a policy rather than
+        install it and silently leave `asset` unenforced."""
+        if policy.asset is not None:
+            raise InvalidUpdate("this ledger does not enforce a policy's asset (spec §8.1); asset must be null")
+        return policy
+
     def register_account(
         self,
         owner_signed: Signed,
@@ -86,6 +95,7 @@ class Ledger:
         b = owner_signed.body
         if b.get("op") != "register" or b.get("signer") != signer.to_dict() or b.get("policy_id") != policy.id or b.get("salt") != salt:
             raise InvalidUpdate("registration body does not match parameters")
+        self._installable(policy)
         if attestation is not None:
             if attestation.signer != signer or not attestation.valid_for(self.trusted_vendors):
                 raise Unauthorized("attestation invalid or not from a trusted vendor")
@@ -250,7 +260,7 @@ class Ledger:
         return {"ok": True}
 
     def _op_set_policy(self, acct: AgentAccount, b: dict, _: bool) -> dict:
-        policy = Policy.from_dict(b["policy"])
+        policy = self._installable(Policy.from_dict(b["policy"]))
         if acct.parent is not None:
             policy.within(self._account(acct.parent).policy)
         if policy.window_secs != acct.policy.window_secs:
@@ -264,7 +274,7 @@ class Ledger:
         """Create a child account under this one, with a policy within this one's,
         and move `fund` of `asset` to it. Funding a child is not a spend."""
         signer = PublicKey.from_dict(b["signer"])
-        policy = Policy.from_dict(b["policy"])
+        policy = self._installable(Policy.from_dict(b["policy"]))
         policy.within(acct.policy)
         cid = AgentAccount.make_child_id(acct.id, signer, b.get("salt", 0))
         if cid in self.accounts:
