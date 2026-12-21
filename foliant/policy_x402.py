@@ -98,6 +98,12 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
     invalid_exact_evm_payload_authorization_value_mismatch.
     """
     version = payment.get("x402Version") if isinstance(payment, dict) else None
+    # JSON `true` is not a version, though Python's True == 1; 2.0 is the JSON number 2.
+    if isinstance(version, bool) or version not in (1, 2):
+        raise PolicyViolation(f"unsupported x402Version {version!r}", "invalid_x402_version")
+    # Spec §7.2 "shape": separately supplied requirements, when present, are an object.
+    if requirements is not None and not isinstance(requirements, dict):
+        raise PolicyViolation("requirements is not an object", "invalid_payload")
     if version == 2:
         accepted = payment.get("accepted")
         if not isinstance(accepted, dict):
@@ -106,15 +112,13 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
             raise PolicyViolation("requirements do not match payment.accepted", "requirements_mismatch")
         req = accepted
         amount_field = "amount"
-    elif version == 1:
+    else:
         if requirements is None:
             raise PolicyViolation("v1 payment needs its requirements", "invalid_payload")
         req = requirements
         if payment.get("scheme") != req.get("scheme") or payment.get("network") != req.get("network"):
             raise PolicyViolation("scheme or network differs from requirements", "requirements_mismatch")
         amount_field = "maxAmountRequired"
-    else:
-        raise PolicyViolation(f"unsupported x402Version {version!r}", "invalid_x402_version")
 
     if req.get("scheme") != SCHEME:
         raise PolicyViolation(f"scheme {req.get('scheme')!r} is not exact", "unsupported_scheme")

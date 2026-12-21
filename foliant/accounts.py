@@ -272,7 +272,8 @@ class Policy:
         Not compared, deliberately: `window_secs` (a child may meter over a shorter
         window than its parent; the parent's window still binds the subtree) and
         `escalation` (a child's co-signer lifts only the child's own per_tx_max;
-        see Ledger._authorise).
+        see Ledger._authorise) and `asset` (spec §4.1: §7.2 checks it on every policy
+        in the chain).
         """
         if self.per_tx_max > parent.per_tx_max:
             raise PolicyViolation(f"child per_tx_max {self.per_tx_max} exceeds parent {parent.per_tx_max}", "child_per_tx_wider")

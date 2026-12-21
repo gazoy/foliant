@@ -18,7 +18,7 @@ DOCS = Path(__file__).resolve().parent.parent / "docs" / "spec"
 SPEC = (DOCS / "spending-policy.md").read_text(encoding="utf-8")
 SCHEMA = json.loads((DOCS / "spending-policy.schema.json").read_text(encoding="utf-8"))
 
-# Codes §7.4 and the asset binding specify but the Python reference does not yet raise.
+# Codes §4.3 and §7.4 specify but the Python reference does not yet raise.
 # Each entry is a gap to close, not a code to delete; remove it here once implemented.
 NOT_YET_IMPLEMENTED = {
     # 4.3 offers two ways to handle an in-tree payee: prevent the spend, or treat it as an
