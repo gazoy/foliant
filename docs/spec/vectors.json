@@ -1,7 +1,7 @@
 {
  "spec": "Agent Spending Policy draft 0.1 (spending-policy.md)",
  "format": {
-  "check": "check(policy, amount, payee, now, spentInWindow, escalated) -> expect ('ok' or a \u00a73 reason code)",
+  "check": "check(policy, amount, payee, now, spentInWindow, escalated) -> expect ('ok', a \u00a73 reason code, or escalation_invalid)",
   "within": "within(child, parent) -> expect ('ok' or a \u00a74.1 reason code)",
   "window": "one account, windowSecs; ops in order: {t, record} adds a spend at t; {t, expect} asserts spentInWindow(t) exactly (\u00a76.1); {t, setWindow} changes windowSecs. An approximate implementation (\u00a76.2) asserts got >= expect and got <= sum of records with t' > t - windowSecs - B for its documented B; vectors marked exactOnly change windowSecs and are for exact implementations only",
   "tree": "accounts with parent links and policies (every account funded amply); ops in order at time t: spend {from, payee, amount, escalated?} -> expect ok or the first failing reason code walking from the account to the root; fund {from, to, amount} (from MUST be to's parent) and recall {from, of, amount} are internal moves; setPolicy {by, of, policy} where by is an account name (an ancestor's signer) or \"owner\" -> ok or a \u00a74.1 code; spentInWindow {of} -> expect the exact \u00a76.1 figure",
@@ -676,6 +676,27 @@
    "escalated": false,
    "expect": "payee_denied",
    "note": "list entries are canonicalised too (the deny entry is given in mixed case on purpose)"
+  },
+  {
+   "id": "check-032",
+   "kind": "check",
+   "policy": {
+    "perTxMax": "500",
+    "perWindowMax": "2000",
+    "windowSecs": 3600,
+    "allowList": null,
+    "denyList": [],
+    "expiry": null,
+    "escalation": null,
+    "asset": null
+   },
+   "amount": "600",
+   "payee": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "now": 1000,
+   "spentInWindow": "0",
+   "escalated": true,
+   "expect": "escalation_invalid",
+   "note": "escalated, but the policy has no co-signer: escalation_invalid, before per_tx_exceeded (\u00a73 note, \u00a75)"
   },
   {
    "id": "within-001",

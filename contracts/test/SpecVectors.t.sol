@@ -44,7 +44,7 @@ contract SpecVectorsTest is Test {
     // ------------------------------------------------------------------ driver
 
     // one test per kind so no single test nears the block gas limit
-    function test_check_vectors() public { _run("check", 27, 4); }      // 3 zero-amount + check-030 skipped (header)
+    function test_check_vectors() public { _run("check", 28, 4); }      // 3 zero-amount + check-030 skipped (header)
     function test_within_vectors() public { _run("within", 22, 0); }
     function test_window_vectors() public { _run("window", 3, 3); }     // 3 exactOnly skipped
     function test_tree_vectors() public { _run("tree", 8, 0); }
@@ -366,6 +366,7 @@ contract SpecVectorsTest is Test {
     function _code(bool ok, bytes memory err) internal pure returns (string memory) {
         if (ok) return "ok";
         bytes4 sel = bytes4(err);
+        if (sel == AgentAccounts.BadEscalation.selector) return "escalation_invalid"; // spec §5
         if (sel != AgentAccounts.PolicyViolation.selector && sel != AgentAccounts.BadPolicy.selector) {
             return string.concat("unexpected revert ", vm.toString(err));
         }
