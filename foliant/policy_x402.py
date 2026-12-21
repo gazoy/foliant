@@ -118,8 +118,16 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
         raise PolicyViolation(f"scheme {req.get('scheme')!r} is not exact", "unsupported_scheme")
     # Spec §7.2: this binding covers two of the exact scheme's EVM asset transfer methods.
     # The method is declared in extra.assetTransferMethod and defaults to eip3009 (x402 core).
+    # An absent or null `extra` declares nothing (the v1 vectors carry none); any other non-object,
+    # or a method that is not a string, is malformed.
     extra = req.get("extra")
-    method = (extra or {}).get("assetTransferMethod", "eip3009") if isinstance(extra, dict) else "eip3009"
+    if extra is None:
+        extra = {}
+    if not isinstance(extra, dict):
+        raise PolicyViolation("extra is not an object", "invalid_payload")
+    method = extra.get("assetTransferMethod", "eip3009")
+    if not isinstance(method, str):
+        raise PolicyViolation("extra.assetTransferMethod is not a string", "invalid_payload")
     if method not in BOUND_TRANSFER_METHODS:
         raise PolicyViolation(
             f"asset transfer method {method!r} is not bound by draft 0.1",
@@ -138,7 +146,12 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
     if not isinstance(body, dict):
         raise PolicyViolation("payment without payload", "invalid_payload")
     try:
-        if "permit2Authorization" in body:
+        # a payload that does not match its declared method is malformed (x402 exact-EVM: Permit2
+        # MUST declare "permit2"; EIP-3009 may leave the method to its default)
+        expected = "permit2Authorization" if method == "permit2" else "authorization"
+        if expected not in body:
+            raise PolicyViolation(f"payload does not match the declared method {method!r}", "invalid_payload")
+        if method == "permit2":
             a = body["permit2Authorization"]
             value = _uint(a["permitted"]["amount"], "permitted.amount")
             to = _addr(a["witness"]["to"], "witness.to")
@@ -150,14 +163,12 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
                 raise PolicyViolation("permit2 spender is not the x402 proxy: witness.to would not bind", "spender_mismatch")
             if token != asset:
                 raise PolicyViolation("permit2 token differs from requirements.asset", "asset_mismatch")
-        elif "authorization" in body:
+        else:
             a = body["authorization"]
             value = _uint(a["value"], "authorization.value")
             to = _addr(a["to"], "authorization.to")
             payer = _addr(a["from"], "authorization.from")
             settles_until = _uint(a["validBefore"], "authorization.validBefore") - 1
-        else:
-            raise PolicyViolation("not an EVM exact payload (EIP-3009 or Permit2)", "invalid_payload")
     except (KeyError, TypeError) as e:
         raise PolicyViolation(f"malformed payload: {e}", "invalid_payload")
 
