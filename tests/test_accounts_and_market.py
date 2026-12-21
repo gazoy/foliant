@@ -41,7 +41,7 @@ def test_loaders_reject_an_unknown_field():
     loader does not know is invalid at load. Dropping it would enforce less than the owner signed
     over, and would give two different policies one id."""
     pol = Policy(per_tx_max=10, per_window_max=100, window_secs=60)
-    assert Policy.from_wire(pol.wire()).spec_id == pol.spec_id   # the seven fields still parse
+    assert Policy.from_wire(pol.wire()).spec_id == pol.spec_id   # the eight fields still parse
     assert Policy.from_dict(pol.to_dict()).id == pol.id
     for loader, good, extra in ((Policy.from_wire, pol.wire(), "perAssetMax"),
                                 (Policy.from_dict, pol.to_dict(), "per_asset_max")):
