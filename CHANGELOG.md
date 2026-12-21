@@ -5,6 +5,39 @@
 change. Where a release changes behaviour an existing caller could depend on, this file says so
 in the entry rather than only in the version number.
 
+## Unreleased
+
+Spending-policy draft 0.1, revised through review of the x402 submission (x402-foundation/x402
+PR #4681). Several changes alter what an existing caller sees.
+
+### Changed (breaking)
+
+- **Policies carry `asset`; the canonical encoding is eight fields.** A seven-field wire policy is
+  now `policy_invalid` (this reaches the node's `/ledger/accounts` through `Policy.from_dict`), and
+  every `id` and `spec_id` changes. `asset` is a CAIP-19 asset type in canonical form (§2.1): an
+  `eip155` `erc20` address is lowercased, and anything outside CAIP-19's grammar is invalid.
+- **Reason codes follow core x402.** `malformed_payment` → `invalid_payload`, `payee_mismatch` →
+  `invalid_exact_evm_payload_recipient_mismatch`, `amount_mismatch` →
+  `invalid_exact_evm_payload_authorization_value_mismatch`, `expired` → `policy_expired`, and an
+  `x402Version` other than 1 or 2 is `invalid_x402_version`.
+- **New refusals in the `exact` binding:** `unsupported_asset_transfer_method`, `asset_not_covered`,
+  `validity_exceeds_window` (a payment that can settle at or after the shortest window in its
+  chain), and `invalid_payload` for a payload that does not match its declared transfer method.
+  Permit2 payments must declare `assetTransferMethod: "permit2"`, as x402 requires.
+- **Escalation failures raise `PolicyViolation("escalation_invalid")`** and refuse the spend,
+  including an escalated spend on a policy with no co-signer (`check_exact` raised `ValueError`;
+  `AgentSigner` signed it).
+- **The ledger and `AgentSigner` refuse a policy that sets `asset`** (`InvalidUpdate`): neither can
+  tell which asset a spend is in. Only the `exact` binding enforces `asset`.
+- **Amounts are at most 2¹²⁸ − 1 on the wire** (unchanged in the code; now stated in §2).
+
+### Added
+
+- Conformance vectors: 139 (from 115), including Permit2, asset, validity-window and
+  method-mismatch cases.
+- `tests/test_spec_consistency.py`: every reason code the spec names is raised by the reference,
+  or listed as a known gap.
+
 ## 0.1.5 — 2026-10-02
 
 ### Fixed
