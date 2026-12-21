@@ -3703,7 +3703,7 @@
     "asset": null
    },
    "expect": "policy_invalid",
-   "note": "2^128: not representable by the reference encodings; a decoder MUST reject"
+   "note": "2^128: one above the wire form's largest amount, 2^128 - 1 (\u00a72), so the policy is invalid"
   },
   {
    "id": "policy-007",
