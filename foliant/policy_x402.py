@@ -214,8 +214,6 @@ def check_exact(
     """
     if len(chain) != len(spent_in_window) or not chain:
         raise ValueError("one spent_in_window figure per policy, at least one policy")
-    if escalated and chain[0].escalation is None:
-        raise ValueError("escalated without an escalation co-signer on the policy")
     spend = spend_of_exact(payment, requirements)
     if expected_payer is not None and spend.payer != canonical_address(expected_payer):
         raise PolicyViolation("payload payer is not the account being evaluated", "payer_mismatch")
@@ -233,6 +231,8 @@ def check_exact(
             raise PolicyViolation(
                 f"policy binds {policy.asset} but the spend is in {spend.asset} on {spend.network}",
                 "asset_not_covered")
+    # Policy.check reports escalation_invalid (escalated, but the paying account's policy has no
+    # co-signer) before the §3 codes, as the §7.2 precedence lists it
     for i, (policy, spent) in enumerate(zip(chain, spent_in_window)):
         policy.check(amount=spend.amount, payee=spend.payee, now=now, spent_in_window=spent,
                      escalated=escalated and i == 0)

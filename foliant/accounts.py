@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from .crypto import KeyPair, PublicKey, Signed, hash_obj, sign
-from .errors import InvalidKey, PolicyViolation
+from .errors import InvalidKey, InvalidUpdate, PolicyViolation
 
 
 MAX_WINDOW_SECS = 30 * 86400  # this reference bounds windowSecs (spec §2); the EVM reference accepts any uint32
@@ -222,6 +222,9 @@ class Policy:
         escalated: bool = False,
     ) -> None:
         """Raise PolicyViolation if a payment of `amount` to `payee` is not allowed."""
+        if escalated and self.escalation is None:
+            # spec §3 note, §5: a policy with no co-signer cannot be escalated
+            raise PolicyViolation("escalated without an escalation co-signer on the policy", "escalation_invalid")
         payee = canonical_address(payee)
         if amount < 0:
             raise PolicyViolation("negative amount", "negative_amount")
@@ -351,6 +354,13 @@ class AgentAccount:
         self.window.record(now, amount)
 
 
+def _signable(policy: Policy) -> None:
+    """Spec §2, §8.1: sign_payment is told no asset, so this signer cannot tell whether a spend
+    is in a policy's `asset`. It refuses such a policy rather than sign under it as if nominal."""
+    if policy.asset is not None:
+        raise InvalidUpdate("this signer does not enforce a policy's asset (spec §8.1); asset must be null")
+
+
 class AgentSigner:
     """The enclave side: holds the signer key and refuses to sign anything the policy forbids.
 
@@ -359,6 +369,7 @@ class AgentSigner:
     """
 
     def __init__(self, keypair: KeyPair, policy: Policy, account_id: str):
+        _signable(policy)
         self.keypair = keypair
         self.policy = policy
         self.account_id = account_id
@@ -373,6 +384,7 @@ class AgentSigner:
         """Replace the policy (an administrator changed it). Spec §6.1: prune under the outgoing
         window as of the moment the change took effect on the ledger, `changed_at`, not as of the
         moment this signer learns of it, or the two sides diverge (REVIEW-1 round 2, S-1b)."""
+        _signable(policy)
         if policy.window_secs != self.policy.window_secs:
             self.window.rewindow(changed_at, self.policy.window_secs)
         self.policy = policy

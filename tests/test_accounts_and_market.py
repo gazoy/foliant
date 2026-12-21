@@ -181,6 +181,27 @@ def test_ledger_refuses_a_policy_that_binds_an_asset(world):
     assert not any(acc.parent == a.account.id for acc in L.accounts.values())
 
 
+def test_signer_refuses_asset_bound_policy_and_unbacked_escalation():
+    """Spec §2, §8.1: AgentSigner is not told a spend's asset, so it refuses a policy that sets one
+    rather than sign under it as if nominal. Spec §3 note: a policy with no co-signer cannot be
+    escalated; the signer reports escalation_invalid rather than lift per_tx_max."""
+    from foliant.accounts import AgentSigner
+    kp = KeyPair.from_seed(b"signer")
+    nominal = Policy(per_tx_max=10, per_window_max=100, window_secs=60)
+    bound = Policy(per_tx_max=10, per_window_max=100, window_secs=60,
+                   asset="eip155:8453/erc20:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913")
+    with pytest.raises(InvalidUpdate, match="asset"):
+        AgentSigner(kp, bound, "acct")
+    s = AgentSigner(kp, nominal, "acct")
+    with pytest.raises(InvalidUpdate, match="asset"):
+        s.set_policy(bound, changed_at=0)
+    assert s.policy is nominal
+    with pytest.raises(PolicyViolation) as e:
+        s.sign_payment(payee="sink", amount=50, now=0, body={"op": "transfer"}, escalated=True)
+    assert e.value.code == "escalation_invalid"
+    assert s.window.spent(0, 60) == 0
+
+
 def test_nonce_replay_rejected(world):
     L, _ = world
     a = make_agent(L, "a")
