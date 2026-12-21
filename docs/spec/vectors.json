@@ -2871,7 +2871,8 @@
    ],
    "now": 1700000000,
    "escalated": false,
-   "expect": "invalid_payload"
+   "expect": "invalid_x402_version",
+   "note": "x402Version 3: neither v1 nor v2, so invalid_x402_version (the x402 core code), ahead of every other check (\u00a77.2)."
   },
   {
    "id": "x402-014",

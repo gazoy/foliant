@@ -90,8 +90,9 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
     agree with `accepted`.
 
     Raises PolicyViolation with a §7.2 reason code, in the precedence the spec
-    lists: invalid_payload (shape), requirements_mismatch, unsupported_scheme,
-    invalid_payload (fields), spender_mismatch, asset_mismatch,
+    lists: invalid_x402_version, invalid_payload (shape), requirements_mismatch,
+    unsupported_scheme, unsupported_asset_transfer_method, invalid_payload (fields),
+    spender_mismatch, asset_mismatch,
     invalid_exact_evm_payload_recipient_mismatch,
     invalid_exact_evm_payload_authorization_value_mismatch.
     """
@@ -112,7 +113,7 @@ def spend_of_exact(payment: dict, requirements: Optional[dict] = None) -> Spend:
             raise PolicyViolation("scheme or network differs from requirements", "requirements_mismatch")
         amount_field = "maxAmountRequired"
     else:
-        raise PolicyViolation(f"unsupported x402Version {version!r}", "invalid_payload")
+        raise PolicyViolation(f"unsupported x402Version {version!r}", "invalid_x402_version")
 
     if req.get("scheme") != SCHEME:
         raise PolicyViolation(f"scheme {req.get('scheme')!r} is not exact", "unsupported_scheme")

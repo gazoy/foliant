@@ -27,7 +27,7 @@ NOT_YET_IMPLEMENTED = {
     "payee_in_tree",
     # 7.4 is draft and carries no conformance vectors.
     "authority_unreachable",
-    # Enforced by the copy-vector runner rather than by the library.
+    # 7.4 copies: nothing in this reference raises it yet (the copy vectors are draft).
     "copy_stale",
 }
 
