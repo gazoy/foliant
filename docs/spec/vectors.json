@@ -4397,7 +4397,7 @@
    "now": 1700000000,
    "escalated": false,
    "expect": "invalid_payload",
-   "note": "only EVM payload types are bound in 0.1 (\u00a77.2); an SVM payload is out of scope"
+   "note": "An SVM payload: it does not match the declared method (eip3009 by default), so invalid_payload (\u00a77.2)."
   },
   {
    "id": "x402-035",
@@ -4760,13 +4760,6 @@
    "now": 1700000000,
    "escalated": false,
    "expect": "validity_exceeds_window",
-   "spend": {
-    "amount": "10000",
-    "payee": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
-    "network": "eip155:84532",
-    "payer": "0x1111111111111111111111111111111111111111"
-   },
    "note": "one second later the payment could settle at now + windowSecs, after its record stops counting (7.3)"
   },
   {
@@ -4894,13 +4887,6 @@
    "now": 1700000000,
    "escalated": false,
    "expect": "validity_exceeds_window",
-   "spend": {
-    "amount": "10000",
-    "payee": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
-    "network": "eip155:84532",
-    "payer": "0x1111111111111111111111111111111111111111"
-   },
    "note": "deadline = now + windowSecs could settle at the instant the record stops counting (7.3)"
   },
   {
@@ -4965,13 +4951,6 @@
    "now": 1700000000,
    "escalated": false,
    "expect": "validity_exceeds_window",
-   "spend": {
-    "amount": "10000",
-    "payee": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
-    "network": "eip155:84532",
-    "payer": "0x1111111111111111111111111111111111111111"
-   },
    "note": "the parent's 60 s window is shorter than the child's, and the shortest window in the chain decides (7.3, 4.1)"
   },
   {
@@ -5025,13 +5004,6 @@
    "now": 1700000000,
    "escalated": false,
    "expect": "validity_exceeds_window",
-   "spend": {
-    "amount": "10000",
-    "payee": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
-    "network": "eip155:84532",
-    "payer": "0x1111111111111111111111111111111111111111"
-   },
    "note": "both too long and in an asset the policy does not cover; validity_exceeds_window precedes asset_not_covered (7.2)"
   },
   {
@@ -5199,7 +5171,7 @@
    "now": 1700000000,
    "escalated": true,
    "expect": "escalation_invalid",
-   "note": "Escalated, but the paying account's policy has no escalation co-signer: escalation_invalid, before the \u00a73 codes (\u00a73 note, \u00a77.2)."
+   "note": "Escalated, but the paying account's policy has no escalation co-signer: escalation_invalid (\u00a73 note, \u00a75). x402-061 pins its place before the \u00a73 codes."
   },
   {
    "id": "x402-048",
@@ -5740,6 +5712,776 @@
     "payer": "0x1111111111111111111111111111111111111111"
    },
    "note": "extra is null: it declares nothing, so the method defaults to eip3009 and the payment is ok (\u00a77.2)."
+  },
+  {
+   "id": "x402-057",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2",
+      "assetTransferMethod": "foo"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "unsupported_asset_transfer_method",
+   "note": "An unknown method string, not just erc7710, is outside this binding; it is never read as eip3009 (\u00a77.2)."
+  },
+  {
+   "id": "x402-058",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2",
+      "assetTransferMethod": "erc7710"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "unsupported_asset_transfer_method",
+   "note": "erc7710 with a malformed payTo: the method is reported before field errors (\u00a77.2 precedence)."
+  },
+  {
+   "id": "x402-059",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "upto",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2",
+      "assetTransferMethod": "erc7710"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "unsupported_scheme",
+   "note": "Scheme upto with method erc7710: unsupported_scheme precedes unsupported_asset_transfer_method (\u00a77.2)."
+  },
+  {
+   "id": "x402-060",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700007200",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "payer_mismatch",
+   "note": "Wrong payer and a validity past the window: payer_mismatch precedes validity_exceeds_window (\u00a77.2).",
+   "expectedPayer": "0x2222222222222222222222222222222222222222"
+  },
+  {
+   "id": "x402-061",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "5000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": true,
+   "expect": "escalation_invalid",
+   "note": "Escalated with no co-signer, and the amount exceeds perTxMax: escalation_invalid precedes the \u00a73 codes (\u00a77.2)."
+  },
+  {
+   "id": "x402-062",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2",
+      "assetTransferMethod": "permit2"
+     }
+    },
+    "payload": {
+     "permit2Authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "permitted": {
+       "token": "0x0000000000000000000000000000000000000002",
+       "amount": "10000"
+      },
+      "spender": "0x000000000000000000000000000000000000dead",
+      "nonce": "1",
+      "deadline": "1700000060",
+      "witness": {
+       "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "validAfter": "0"
+      }
+     },
+     "signature": "0x2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "spender_mismatch",
+   "note": "Permit2 with a wrong spender and a wrong token: spender_mismatch precedes asset_mismatch (\u00a77.2)."
+  },
+  {
+   "id": "x402-063",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2",
+      "assetTransferMethod": "permit2"
+     }
+    },
+    "payload": {
+     "permit2Authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "permitted": {
+       "token": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+       "amount": "10000"
+      },
+      "spender": "0x000000000000000000000000000000000000dead",
+      "nonce": "1",
+      "deadline": "soon",
+      "witness": {
+       "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "validAfter": "0"
+      }
+     },
+     "signature": "0x2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "invalid_payload",
+   "note": "Permit2 with a malformed deadline and a wrong spender: field errors precede spender_mismatch (\u00a77.2)."
+  },
+  {
+   "id": "x402-064",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": "eip155:8453/erc20:0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "asset_not_covered",
+   "note": "The policy binds this token's address on eip155:8453; the payment is on eip155:84532. The network is part of the asset (\u00a72.1, \u00a77.2)."
+  },
+  {
+   "id": "x402-065",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "5000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    },
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": "eip155:84532/erc20:0x0000000000000000000000000000000000000001"
+    }
+   ],
+   "spentInWindow": [
+    "0",
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "asset_not_covered",
+   "note": "The parent binds another asset; the child's perTxMax is exceeded. asset_not_covered is checked across the whole chain before any \u00a73 code (\u00a77.2)."
+  },
+  {
+   "id": "x402-066",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "5000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    },
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": "eip155:84532/erc20:0x0000000000000000000000000000000000000001"
+    }
+   ],
+   "spentInWindow": [
+    "0",
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": true,
+   "expect": "asset_not_covered",
+   "note": "As x402-065, escalated with no co-signer: an ancestor's asset_not_covered precedes the account's escalation_invalid (\u00a77.2)."
+  },
+  {
+   "id": "x402-067",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": true,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "invalid_x402_version",
+   "note": "x402Version true is not a version (\u00a77.2)."
+  },
+  {
+   "id": "x402-068",
+   "kind": "x402-exact",
+   "payment": {
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "invalid_x402_version",
+   "note": "No x402Version: invalid_x402_version, first in the precedence (\u00a77.2)."
+  },
+  {
+   "id": "x402-069",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "upto",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": null,
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "unsupported_scheme",
+   "note": "No payload and scheme upto: a missing payload is a field error, not a shape error, so unsupported_scheme is reported (\u00a77.2)."
+  },
+  {
+   "id": "x402-070",
+   "kind": "x402-exact",
+   "payment": {
+    "x402Version": 2,
+    "accepted": {
+     "scheme": "exact",
+     "network": "eip155:84532",
+     "asset": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+     "amount": "10000",
+     "payTo": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "maxTimeoutSeconds": 60,
+     "extra": {
+      "name": "USDC",
+      "version": "2"
+     }
+    },
+    "payload": {
+     "authorization": {
+      "from": "0x1111111111111111111111111111111111111111",
+      "to": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1700000060",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "resource": {
+     "url": "https://api.example/infer"
+    }
+   },
+   "requirements": "foo",
+   "chain": [
+    {
+     "perTxMax": "10000",
+     "perWindowMax": "50000",
+     "windowSecs": 3600,
+     "allowList": null,
+     "denyList": [],
+     "expiry": null,
+     "escalation": null,
+     "asset": null
+    }
+   ],
+   "spentInWindow": [
+    "0"
+   ],
+   "now": 1700000000,
+   "escalated": false,
+   "expect": "invalid_payload",
+   "note": "Requirements supplied but not an object: a shape error (\u00a77.2)."
   }
  ]
 }

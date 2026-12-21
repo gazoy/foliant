@@ -48,7 +48,7 @@ The project was called Concord until 28 September 2026; the name was changed to 
 - [Whitepaper v0.1](docs/whitepaper.md) — the full design (§6 is what this repo implements)
 - [Design, feasibility and cost study](docs/study.md) — chain survey, build routes, costs, risks
 - [Try it on Fuji](docs/try-it.md) — the ten-minute walkthrough above, with what each step proves
-- [Agent Spending Policy, draft 0.1](docs/spec/spending-policy.md) — the policy tree as a chain-agnostic specification: schema, 143 conformance vectors — all of which the Python reference runs, and the EVM one runs every kind that has an on-chain meaning — an x402 `exact` binding, and an [independent review](docs/spec/REVIEW-1.md)
+- [Agent Spending Policy, draft 0.1](docs/spec/spending-policy.md) — the policy tree as a chain-agnostic specification: schema, 157 conformance vectors — all of which the Python reference runs, and the EVM one runs every kind that has an on-chain meaning — an x402 `exact` binding, and an [independent review](docs/spec/REVIEW-1.md)
 
 ## Demo
 
