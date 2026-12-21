@@ -159,6 +159,19 @@ def test_invalid_co_signature_refuses_the_spend(world):
     assert e.value.code == "escalation_invalid"
 
 
+def test_co_signature_is_valid_through_its_deadline(world):
+    """Spec §5: the deadline is the last moment the co-signature is valid ("after which it is
+    void"), so a spend at exactly the deadline is escalated and one a second later is refused."""
+    L, _ = world
+    esc = KeyPair.from_seed(b"esc")
+    a = make_agent(L, "a", Policy(per_tx_max=10, per_window_max=1000, window_secs=60, escalation=esc.public))
+    a.transfer("sink", ASSET, 50, escalate_with=esc, escalation_deadline=L.now)
+    assert L.balance("sink", ASSET) == 50
+    with pytest.raises(PolicyViolation) as e:
+        a.transfer("sink", ASSET, 50, escalate_with=esc, escalation_deadline=L.now - 1)
+    assert e.value.code == "escalation_invalid"
+
+
 def test_ledger_refuses_a_policy_that_binds_an_asset(world):
     """Spec §2, §8.1: this ledger names assets locally, not by CAIP-19, so it cannot enforce `asset`.
     Registration, set_policy and delegate all refuse a policy that sets it, rather than ignoring it."""
